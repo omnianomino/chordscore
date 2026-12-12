@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ChordScore</title>
+<meta name="description" content="노래 · 악보에서 코드를 뽑고 함께 보는 웹 앱 — 로그인 · 설치 없이 바로 열림">
+<meta name="theme-color" content="#f5f6fa">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<!-- 카카오톡 · 문자 · SNS 링크 미리보기 -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="ChordScore">
+<meta property="og:description" content="노래 · 악보에서 코드를 뽑고 함께 보는 웹 앱 — 로그인 · 설치 없이 바로 열림">
+<meta property="og:image" content="https://omnianomino.github.io/chordscore/icon.png">
+<meta property="og:url" content="https://omnianomino.github.io/chordscore/">
+<style>
+  /* 앱이 브라우저 화면 전체를 빈틈없이 씀 (휴대폰 주소창이 줄었다 늘었다 해도 dvh로 따라감) */
+  html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#f5f6fa}
+  #app{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;border:0;display:block}
+  #fb{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:none;font:600 14px system-ui,"Malgun Gothic",sans-serif;
+      background:#4f46e5;color:#fff;padding:10px 18px;border-radius:999px;text-decoration:none;box-shadow:0 6px 18px rgba(79,70,229,.35);z-index:2}
+</style>
+</head>
+<body>
+<iframe id="app" title="ChordScore"
+  src="https://script.google.com/macros/s/AKfycbyHSc6pOqzFNJyFlIiFCprbUVwXKKhwkVmHDVFvnLjnWM3Zc0mHaz08Gc6ycvNDchgzjw/exec"
+  allow="autoplay; fullscreen; clipboard-read; clipboard-write; microphone; midi; web-share"
+  allowfullscreen></iframe>
+<!-- 혹시 앱이 이 화면 안에서 열리지 않으면(드문 경우) 원래 주소로 바로 여는 단추 -->
+<a id="fb" href="https://script.google.com/macros/s/AKfycbyHSc6pOqzFNJyFlIiFCprbUVwXKKhwkVmHDVFvnLjnWM3Zc0mHaz08Gc6ycvNDchgzjw/exec">화면이 비어 있으면 여기를 눌러 여세요</a>
+<script>
+  var shown = false;
+  document.getElementById('app').addEventListener('load', function(){ shown = true; });
+  setTimeout(function(){ if (!shown) document.getElementById('fb').style.display = 'block'; }, 12000);
+</script>
+</body>
+</html>
