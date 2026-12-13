@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ChordScore</title>
 <meta name="description" content="노래 · 악보에서 코드를 뽑고 함께 보는 웹 앱 — 로그인 · 설치 없이 바로 열림">
 <meta name="theme-color" content="#f5f6fa">
@@ -15,9 +15,13 @@
 <meta property="og:image" content="https://omnianomino.github.io/chordscore/icon.png">
 <meta property="og:url" content="https://omnianomino.github.io/chordscore/">
 <style>
-  /* 앱이 브라우저 화면 전체를 빈틈없이 씀 (휴대폰 주소창이 줄었다 늘었다 해도 dvh로 따라감) */
-  html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#f5f6fa}
-  #app{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;border:0;display:block}
+  /* 앱이 브라우저 화면 전체를 빈틈없이 씀.
+     화면을 돌린 뒤(가로 ↔ 세로) 보이는 자리와 눌리는 자리가 어긋나지 않게:
+     · 앱 틀을 화면에 "고정(position:fixed)"하지 않고 문서 안에 그대로 둠 — 고정한 틀은 문서가 조금이라도 밀리면 그림과 터치 자리가 따로 놀 수 있음
+     · 크기는 vw · dvh 단위가 아니라 100%로 — 돌린 직후 이 단위들이 늦게 · 틀리게 바뀌는 기기가 있음
+     · 문서가 밀리면 아래 스크립트가 곧바로 제자리로 */
+  html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:#f5f6fa}
+  #app{display:block;width:100%;height:100%;border:0}
   #fb{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:none;font:600 14px system-ui,"Malgun Gothic",sans-serif;
       background:#4f46e5;color:#fff;padding:10px 18px;border-radius:999px;text-decoration:none;box-shadow:0 6px 18px rgba(79,70,229,.35);z-index:2}
 </style>
@@ -33,6 +37,33 @@
   var shown = false;
   document.getElementById('app').addEventListener('load', function(){ shown = true; });
   setTimeout(function(){ if (!shown) document.getElementById('fb').style.display = 'block'; }, 12000);
+
+  /* 화면 지킴이: 이 페이지는 한 화면에 고정된 페이지라 밀릴 일이 없어야 함.
+     화면을 돌리거나 자판 · 주소창이 오르내린 뒤 문서가 밀린 채 남으면(사용자가 되돌릴 방법이 없음) 곧바로 제자리(0,0)로.
+     돌린 직후에는 브라우저가 뒤늦게 화면을 다시 잡으므로 몇 번 더 확인. 두 손가락으로 확대해 보는 중이거나 자판이 올라와 있는 동안은 건드리지 않음 */
+  (function(){
+    var de = document.documentElement, vv = window.visualViewport, tm = [];
+    function zoomed(){ return !!(vv && vv.scale && Math.abs(vv.scale - 1) > 0.02); }
+    function keyboard(){ return !!(vv && vv.height * (vv.scale || 1) < de.clientHeight - 150); }
+    function pin(){
+      if (zoomed() || keyboard()) return;
+      var b = document.body;
+      if (window.pageXOffset || window.pageYOffset || de.scrollTop || de.scrollLeft || b.scrollTop || b.scrollLeft || (vv && (vv.offsetTop || vv.offsetLeft))){
+        window.scrollTo(0, 0); de.scrollTop = 0; de.scrollLeft = 0; b.scrollTop = 0; b.scrollLeft = 0;
+      }
+    }
+    function settle(){
+      pin(); for (var i = 0; i < tm.length; i++) clearTimeout(tm[i]);
+      tm = [60, 250, 600, 1200].map(function(ms){ return setTimeout(pin, ms); });
+    }
+    ['resize', 'orientationchange', 'pageshow', 'focus'].forEach(function(t){ window.addEventListener(t, settle); });
+    window.addEventListener('scroll', pin, {passive: true});
+    document.body.addEventListener('scroll', pin, {passive: true});
+    document.addEventListener('visibilitychange', function(){ if (!document.hidden) settle(); });
+    if (vv){ vv.addEventListener('resize', settle); vv.addEventListener('scroll', pin); }
+    if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', settle);
+    settle();
+  })();
 </script>
 </body>
 </html>
